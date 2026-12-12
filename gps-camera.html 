@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7b1024">
+<title>GPS Camera | ASK UNION</title>
+<link rel="manifest" href="./manifest.json">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f7f4f3;color:#25232b;
+ font-family:Arial,sans-serif
+}
+header{
+ background:linear-gradient(120deg,#4a071b,#861638);
+ color:white;padding:22px 16px;
+ border-bottom:4px solid #d7b45a
+}
+.container{max-width:700px;margin:auto}
+header h1{margin:18px 0 5px;font-size:25px}
+header p{font-size:13px;color:#f5e5e9}
+main{padding:15px 12px}
+.card{
+ background:white;border:1px solid #eadfe2;
+ border-radius:16px;padding:16px;margin-bottom:15px;
+ box-shadow:0 5px 18px #4a071b0c
+}
+h2{font-size:16px;color:#7b1024;margin-top:0}
+.preview{
+ background:#171717;border-radius:12px;
+ aspect-ratio:4/3;overflow:hidden;
+ display:grid;place-items:center;color:white
+}
+video{width:100%;height:100%;object-fit:cover;display:none}
+.placeholder{text-align:center;line-height:2}
+canvas{width:100%;display:none;border-radius:12px}
+.buttons{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+button{
+ flex:1;min-width:130px;padding:14px;
+ border:0;border-radius:10px;
+ font-weight:bold;font-size:14px;cursor:pointer
+}
+.primary{background:#7b1024;color:white}
+.gold{background:#f7edcf;color:#65490f;border:1px solid #e7d18c}
+button:disabled{opacity:.45}
+.status{font-size:12px;color:#626777;line-height:1.6;margin-top:12px}
+footer{text-align:center;font-size:11px;color:#888;padding:15px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="container">
+  <b>ASK UNION · GPS CAMERA</b>
+  <h1>GPS Camera</h1>
+  <p>Capture photographs with date, time and GPS location.</p>
+ </div>
+</header>
+
+<main class="container">
+
+ <section class="card">
+  <h2>Camera & GPS Location</h2>
+
+  <div class="preview">
+   <video id="video" autoplay playsinline muted></video>
+   <div class="placeholder" id="placeholder">
+    📷<br>Start camera to capture GPS photo
+   </div>
+  </div>
+
+  <div class="buttons">
+   <button class="primary" id="start">Start Camera</button>
+   <button class="gold" id="locate">Get GPS Location</button>
+  </div>
+
+  <div class="status" id="gpsStatus">
+   GPS location not received yet.
+  </div>
+
+  <button class="primary" id="capture"
+   disabled style="width:100%;margin-top:12px">
+   ● CAPTURE GPS PHOTO
+  </button>
+
+  <p class="status">
+   Allow camera and location permissions.
+   GPS accuracy depends on your device and surroundings.
+   Photos are processed on your device and are not uploaded.
+  </p>
+ </section>
+
+ <section class="card" id="result" style="display:none">
+  <h2>Captured Photo</h2>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="buttons">
+   <button class="primary" id="download">Download JPEG</button>
+   <button class="gold" id="share">Share Photo</button>
+  </div>
+
+  <div class="status" id="photoStatus"></div>
+ </section>
+
+</main>
+
+<footer>ASK UNION · Digital Utility Platform</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const video = $("video");
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+
+let stream = null;
+let position = null;
+let photoBlob = null;
+
+// START CAMERA
+$("start").onclick = async function(){
+
+ try{
+  stream = await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:"environment"}},
+   audio:false
+  });
+
+  video.srcObject = stream;
+  video.style.display = "block";
+  $("placeholder").style.display = "none";
+  $("capture").disabled = false;
+
+  $("start").textContent = "Camera Ready";
+
+ }catch(error){
+  $("gpsStatus").textContent =
+   "Camera Error: " + error.message;
+ }
+};
+
+// GET GPS LOCATION
+$("locate").onclick = function(){
+
+ if(!navigator.geolocation){
+  $("gpsStatus").textContent =
+   "GPS is not supported on this device.";
+  return;
+ }
+
+ $("gpsStatus").textContent = "Getting GPS location...";
+
+ navigator.geolocation.getCurrentPosition(
+
+  function(p){
+   position = p;
+
+   const c = p.coords;
+
+   $("gpsStatus").textContent =
+    "GPS Ready | Accuracy ±" +
+    Math.round(c.accuracy) + " metres | " +
+    c.latitude.toFixed(6) + ", " +
+    c.longitude.toFixed(6);
+  },
+
+  function(error){
+   $("gpsStatus").textContent =
+    "GPS Error: " + error.message;
+  },
+
+  {
+   enableHighAccuracy:true,
+   timeout:20000,
+   maximumAge:0
+  }
+ );
+};
+
+// CAPTURE PHOTO
+$("capture").onclick = function(){
+
+ if(!stream || !position){
+  alert("Please start camera and get GPS location first.");
+  return;
+ }
+
+ const width = video.videoWidth;
+ const height = video.videoHeight;
+
+ if(!width || !height){
+  alert("Camera is not ready. Please try again.");
+  return;
+ }
+
+ canvas.width = width;
+ canvas.height = height;
+
+ ctx.drawImage(video,0,0,width,height);
+
+ const c = position.coords;
+ const now = new Date();
+
+ const dateTime = now.toLocaleString("en-IN",{
+  dateStyle:"medium",
+  timeStyle:"medium"
+ });
+
+ const maps =
+  "https://maps.google.com/?q=" +
+  c.latitude + "," + c.longitude;
+
+ const lines = [
+  "ASK UNION GPS CAMERA",
+  dateTime,
+  "Latitude: " + c.latitude.toFixed(6),
+  "Longitude: " + c.longitude.toFixed(6),
+  "GPS Accuracy: ±" + Math.round(c.accuracy) + " m",
+  "Google Maps: " + maps
+ ];
+
+ const padding = Math.round(width * 0.025);
+ const font = Math.max(17,Math.round(width * 0.022));
+ const lineHeight = Math.round(font * 1.5);
+ const boxHeight = padding*2 + lines.length*lineHeight;
+
+ ctx.fillStyle = "rgba(15,15,20,0.80)";
+ ctx.fillRect(0,height-boxHeight,width,boxHeight);
+
+ ctx.fillStyle = "#ffffff";
+ ctx.textBaseline = "top";
+
+ lines.forEach((line,index)=>{
+
+  ctx.font =
+   (index===0 ? "bold " : "") + font + "px Arial";
+
+  ctx.fillText(
+   line,
+   padding,
+   height-boxHeight+padding+index*lineHeight,
+   width-padding*2
+  );
+ });
+
+ canvas.style.display = "block";
+ $("result").style.display = "block";
+
+ canvas.toBlob(function(blob){
+
+  photoBlob = blob;
+
+  $("photoStatus").textContent =
+   "Photo ready | GPS Accuracy ±" +
+   Math.round(c.accuracy) + " metres";
+
+ },"image/jpeg",0.94);
+
+ $("result").scrollIntoView({behavior:"smooth"});
+};
+
+// DOWNLOAD JPEG
+$("download").onclick = function(){
+
+ if(!photoBlob)return;
+
+ const link = document.createElement("a");
+
+ link.href = URL.createObjectURL(photoBlob);
+ link.download =
+  "ASK-UNION-GPS-" + Date.now() + ".jpg";
+
+ link.click();
+
+ setTimeout(()=>{
+  URL.revokeObjectURL(link.href);
+ },2000);
+};
+
+// SHARE PHOTO
+$("share").onclick = async function(){
+
+ if(!photoBlob)return;
+
+ const file = new File(
+  [photoBlob],
+  "ASK-UNION-GPS.jpg",
+  {type:"image/jpeg"}
+ );
+
+ if(navigator.canShare &&
+    navigator.canShare({files:[file]})){
+
+  try{
+   await navigator.share({
+    files:[file],
+    title:"ASK UNION GPS Photo"
+   });
+  }catch(error){}
+
+ }else{
+  $("photoStatus").textContent =
+   "Please download the JPEG to share it.";
+ }
+};
+
+// SERVICE WORKER
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+   .catch(error=>console.log(error));
+ });
+}
+</script>
+
+</body>
+</html>
