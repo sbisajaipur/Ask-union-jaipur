@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,316 +6,260 @@
 <meta name="theme-color" content="#7b1024">
 <title>GPS Camera | ASK UNION</title>
 <link rel="manifest" href="./manifest.json">
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#f7f4f3;color:#25232b;
- font-family:Arial,sans-serif
-}
-header{
- background:linear-gradient(120deg,#4a071b,#861638);
- color:white;padding:22px 16px;
- border-bottom:4px solid #d7b45a
-}
-.container{max-width:700px;margin:auto}
-header h1{margin:18px 0 5px;font-size:25px}
-header p{font-size:13px;color:#f5e5e9}
+body{margin:0;background:#f7f4f3;color:#25232b;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#4a071b,#861638);color:#fff;padding:22px 16px;border-bottom:4px solid #d7b45a}
+.container{max-width:760px;margin:auto}
+header h1{margin:16px 0 5px;font-size:25px}
+header p{font-size:13px;color:#f5e5e9;margin-bottom:0}
 main{padding:15px 12px}
-.card{
- background:white;border:1px solid #eadfe2;
- border-radius:16px;padding:16px;margin-bottom:15px;
- box-shadow:0 5px 18px #4a071b0c
-}
-h2{font-size:16px;color:#7b1024;margin-top:0}
-.preview{
- background:#171717;border-radius:12px;
- aspect-ratio:4/3;overflow:hidden;
- display:grid;place-items:center;color:white
-}
+.card{background:#fff;border:1px solid #eadfe2;border-radius:16px;padding:16px;margin-bottom:15px;box-shadow:0 5px 18px #4a071b0c}
+h2{font-size:16px;color:#7b1024;margin:0 0 13px}
+.preview{background:#171717;border-radius:12px;aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;color:#fff}
 video{width:100%;height:100%;object-fit:cover;display:none}
 .placeholder{text-align:center;line-height:2}
-canvas{width:100%;display:none;border-radius:12px}
+label{display:block;font-size:12px;font-weight:bold;color:#5d3440;margin:13px 0 6px}
+input{width:100%;padding:12px;border:1px solid #dfd0d5;border-radius:9px;font-size:14px}
 .buttons{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
-button{
- flex:1;min-width:130px;padding:14px;
- border:0;border-radius:10px;
- font-weight:bold;font-size:14px;cursor:pointer
-}
+button{flex:1;min-width:130px;padding:14px;border:0;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer}
 .primary{background:#7b1024;color:white}
 .gold{background:#f7edcf;color:#65490f;border:1px solid #e7d18c}
-button:disabled{opacity:.45}
-.status{font-size:12px;color:#626777;line-height:1.6;margin-top:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:12px;color:#626777;line-height:1.6;margin-top:12px;overflow-wrap:anywhere}
+#canvas{width:100%;display:none;border-radius:12px;background:#222}
+.small{font-size:11px;color:#777}
 footer{text-align:center;font-size:11px;color:#888;padding:15px}
 </style>
 </head>
-
 <body>
-
-<header>
- <div class="container">
-  <b>ASK UNION · GPS CAMERA</b>
-  <h1>GPS Camera</h1>
-  <p>Capture photographs with date, time and GPS location.</p>
- </div>
-</header>
-
+<header><div class="container">
+<b>ASK UNION · GPS CAMERA</b>
+<h1>GPS Map Camera</h1>
+<p>Capture photos with map, address, date, time and GPS details.</p>
+</div></header>
 <main class="container">
-
- <section class="card">
-  <h2>Camera & GPS Location</h2>
-
-  <div class="preview">
-   <video id="video" autoplay playsinline muted></video>
-   <div class="placeholder" id="placeholder">
-    📷<br>Start camera to capture GPS photo
-   </div>
-  </div>
-
-  <div class="buttons">
-   <button class="primary" id="start">Start Camera</button>
-   <button class="gold" id="locate">Get GPS Location</button>
-  </div>
-
-  <div class="status" id="gpsStatus">
-   GPS location not received yet.
-  </div>
-
-  <button class="primary" id="capture"
-   disabled style="width:100%;margin-top:12px">
-   ● CAPTURE GPS PHOTO
-  </button>
-
-  <p class="status">
-   Allow camera and location permissions.
-   GPS accuracy depends on your device and surroundings.
-   Photos are processed on your device and are not uploaded.
-  </p>
- </section>
-
- <section class="card" id="result" style="display:none">
-  <h2>Captured Photo</h2>
-
-  <canvas id="canvas"></canvas>
-
-  <div class="buttons">
-   <button class="primary" id="download">Download JPEG</button>
-   <button class="gold" id="share">Share Photo</button>
-  </div>
-
-  <div class="status" id="photoStatus"></div>
- </section>
-
+<section class="card">
+<h2>Camera & GPS Location</h2>
+<div class="preview">
+<video id="video" autoplay playsinline muted></video>
+<div class="placeholder" id="placeholder">📷<br>Start camera to capture GPS photo</div>
+</div>
+<div class="buttons">
+<button class="primary" id="start">Start Camera</button>
+<button class="gold" id="locate">Get GPS Location</button>
+</div>
+<div class="status" id="gpsStatus">GPS location not received yet.</div>
+<label for="note">Photo Note (optional)</label>
+<input id="note" maxlength="100" placeholder="Example: Branch inspection / Site visit">
+<button class="primary" id="capture" disabled style="width:100%;margin-top:12px">● CAPTURE GPS PHOTO</button>
+<p class="status">Allow camera and location permissions. Address is estimated from nearby map data and may not identify the exact building. Photos are processed on your device and are not uploaded.</p>
+</section>
+<section class="card" id="result" style="display:none">
+<h2>Captured GPS Photo</h2>
+<canvas id="canvas"></canvas>
+<div class="buttons">
+<button class="primary" id="download" disabled>Download JPEG</button>
+<button class="gold" id="share" disabled>Share Photo</button>
+</div>
+<div class="status" id="photoStatus"></div>
+</section>
 </main>
-
-<footer>ASK UNION · Digital Utility Platform</footer>
-
+<footer>ASK UNION · Digital Utility Platform · Map data © OpenStreetMap contributors</footer>
 <script>
 const $ = id => document.getElementById(id);
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+let stream = null, position = null, photoBlob = null, addressText = "Address not available";
+let mapTile = null, mapPoint = null, busy = false;
 
-const video = $("video");
-const canvas = $("canvas");
-const ctx = canvas.getContext("2d");
+function tilePosition(lat, lon, zoom){
+  const n = Math.pow(2, zoom);
+  const xFloat = (lon + 180) / 360 * n;
+  const latRad = lat * Math.PI / 180;
+  const yFloat = (1 - Math.asinh(Math.tan(latRad)) / Math.PI) / 2 * n;
+  return {x:Math.floor(xFloat),y:Math.floor(yFloat),
+    px:(xFloat-Math.floor(xFloat))*256,py:(yFloat-Math.floor(yFloat))*256};
+}
 
-let stream = null;
-let position = null;
-let photoBlob = null;
-
-// START CAMERA
-$("start").onclick = async function(){
-
- try{
-  stream = await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:"environment"}},
-   audio:false
+function loadMapTile(lat, lon){
+  return new Promise(resolve=>{
+    const t = tilePosition(lat,lon,16);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = ()=>resolve({img,px:t.px,py:t.py});
+    img.onerror = ()=>resolve(null);
+    img.src = `https://tile.openstreetmap.org/16/${t.x}/${t.y}.png`;
   });
+}
 
-  video.srcObject = stream;
-  video.style.display = "block";
-  $("placeholder").style.display = "none";
-  $("capture").disabled = false;
-
-  $("start").textContent = "Camera Ready";
-
- }catch(error){
-  $("gpsStatus").textContent =
-   "Camera Error: " + error.message;
- }
-};
-
-// GET GPS LOCATION
-$("locate").onclick = function(){
-
- if(!navigator.geolocation){
-  $("gpsStatus").textContent =
-   "GPS is not supported on this device.";
-  return;
- }
-
- $("gpsStatus").textContent = "Getting GPS location...";
-
- navigator.geolocation.getCurrentPosition(
-
-  function(p){
-   position = p;
-
-   const c = p.coords;
-
-   $("gpsStatus").textContent =
-    "GPS Ready | Accuracy ±" +
-    Math.round(c.accuracy) + " metres | " +
-    c.latitude.toFixed(6) + ", " +
-    c.longitude.toFixed(6);
-  },
-
-  function(error){
-   $("gpsStatus").textContent =
-    "GPS Error: " + error.message;
-  },
-
-  {
-   enableHighAccuracy:true,
-   timeout:20000,
-   maximumAge:0
-  }
- );
-};
-
-// CAPTURE PHOTO
-$("capture").onclick = function(){
-
- if(!stream || !position){
-  alert("Please start camera and get GPS location first.");
-  return;
- }
-
- const width = video.videoWidth;
- const height = video.videoHeight;
-
- if(!width || !height){
-  alert("Camera is not ready. Please try again.");
-  return;
- }
-
- canvas.width = width;
- canvas.height = height;
-
- ctx.drawImage(video,0,0,width,height);
-
- const c = position.coords;
- const now = new Date();
-
- const dateTime = now.toLocaleString("en-IN",{
-  dateStyle:"medium",
-  timeStyle:"medium"
- });
-
- const maps =
-  "https://maps.google.com/?q=" +
-  c.latitude + "," + c.longitude;
-
- const lines = [
-  "ASK UNION GPS CAMERA",
-  dateTime,
-  "Latitude: " + c.latitude.toFixed(6),
-  "Longitude: " + c.longitude.toFixed(6),
-  "GPS Accuracy: ±" + Math.round(c.accuracy) + " m",
-  "Google Maps: " + maps
- ];
-
- const padding = Math.round(width * 0.025);
- const font = Math.max(17,Math.round(width * 0.022));
- const lineHeight = Math.round(font * 1.5);
- const boxHeight = padding*2 + lines.length*lineHeight;
-
- ctx.fillStyle = "rgba(15,15,20,0.80)";
- ctx.fillRect(0,height-boxHeight,width,boxHeight);
-
- ctx.fillStyle = "#ffffff";
- ctx.textBaseline = "top";
-
- lines.forEach((line,index)=>{
-
-  ctx.font =
-   (index===0 ? "bold " : "") + font + "px Arial";
-
-  ctx.fillText(
-   line,
-   padding,
-   height-boxHeight+padding+index*lineHeight,
-   width-padding*2
-  );
- });
-
- canvas.style.display = "block";
- $("result").style.display = "block";
-
- canvas.toBlob(function(blob){
-
-  photoBlob = blob;
-
-  $("photoStatus").textContent =
-   "Photo ready | GPS Accuracy ±" +
-   Math.round(c.accuracy) + " metres";
-
- },"image/jpeg",0.94);
-
- $("result").scrollIntoView({behavior:"smooth"});
-};
-
-// DOWNLOAD JPEG
-$("download").onclick = function(){
-
- if(!photoBlob)return;
-
- const link = document.createElement("a");
-
- link.href = URL.createObjectURL(photoBlob);
- link.download =
-  "ASK-UNION-GPS-" + Date.now() + ".jpg";
-
- link.click();
-
- setTimeout(()=>{
-  URL.revokeObjectURL(link.href);
- },2000);
-};
-
-// SHARE PHOTO
-$("share").onclick = async function(){
-
- if(!photoBlob)return;
-
- const file = new File(
-  [photoBlob],
-  "ASK-UNION-GPS.jpg",
-  {type:"image/jpeg"}
- );
-
- if(navigator.canShare &&
-    navigator.canShare({files:[file]})){
-
+async function getAddress(lat,lon){
   try{
-   await navigator.share({
-    files:[file],
-    title:"ASK UNION GPS Photo"
-   });
-  }catch(error){}
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1&accept-language=en`;
+    const response = await fetch(url,{headers:{"Accept":"application/json"}});
+    if(!response.ok) throw new Error("Address service unavailable");
+    const data = await response.json();
+    return data.display_name || "Address not available";
+  }catch(e){
+    return "Address unavailable — GPS coordinates are shown below.";
+  }
+}
 
- }else{
-  $("photoStatus").textContent =
-   "Please download the JPEG to share it.";
- }
+$("start").onclick = async function(){
+  if(!navigator.mediaDevices?.getUserMedia){
+    $("gpsStatus").textContent = "Camera is not supported here. Open this page over HTTPS in a modern browser.";
+    return;
+  }
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"environment"}},audio:false
+    });
+    video.srcObject = stream;
+    await video.play();
+    video.style.display = "block";
+    $("placeholder").style.display = "none";
+    $("capture").disabled = !position;
+    $("start").textContent = "Camera Ready";
+  }catch(error){
+    $("gpsStatus").textContent = "Camera Error: " + error.message;
+  }
 };
 
-// SERVICE WORKER
+$("locate").onclick = function(){
+  if(!navigator.geolocation){
+    $("gpsStatus").textContent = "Location is not supported on this device.";
+    return;
+  }
+  $("locate").disabled = true;
+  $("gpsStatus").textContent = "Getting GPS location and nearby address…";
+  navigator.geolocation.getCurrentPosition(async p=>{
+    position = p;
+    const c = p.coords;
+    addressText = await getAddress(c.latitude,c.longitude);
+    mapTile = await loadMapTile(c.latitude,c.longitude);
+    mapPoint = {lat:c.latitude,lon:c.longitude};
+    $("gpsStatus").textContent =
+      "GPS Ready | Accuracy ±" + Math.round(c.accuracy) + " metres\n" +
+      c.latitude.toFixed(6) + ", " + c.longitude.toFixed(6) + "\n" + addressText;
+    $("capture").disabled = !stream;
+    $("locate").disabled = false;
+  },error=>{
+    $("gpsStatus").textContent = "GPS Error: " + error.message;
+    $("locate").disabled = false;
+  },{enableHighAccuracy:true,timeout:25000,maximumAge:0});
+};
+
+function roundedRect(context,x,y,w,h,r){
+  context.beginPath();context.moveTo(x+r,y);context.arcTo(x+w,y,x+w,y+h,r);
+  context.arcTo(x+w,y+h,x,y+h,r);context.arcTo(x,y+h,x,y,r);
+  context.arcTo(x,y,x+w,y,r);context.closePath();
+}
+
+function drawMapCard(x,y,w,h,lat,lon){
+  ctx.save();
+  ctx.fillStyle="#f0eee9";ctx.fillRect(x,y,w,h);
+  if(mapTile){
+    ctx.drawImage(mapTile.img,x,y,w,h);
+    const mx=x+(mapTile.px/256)*w, my=y+(mapTile.py/256)*h;
+    ctx.fillStyle="#d71920";ctx.beginPath();ctx.arc(mx,my,Math.max(7,w*.035),0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
+  }else{
+    ctx.fillStyle="#555";ctx.font=`${Math.max(12,w*.06)}px Arial`;
+    ctx.fillText("Map preview unavailable",x+10,y+h/2);
+  }
+  ctx.restore();
+}
+
+$("capture").onclick = async function(){
+  if(!stream || !position){alert("Please start camera and get GPS location first.");return;}
+  const width=video.videoWidth,height=video.videoHeight;
+  if(!width||!height){alert("Camera is not ready. Please try again.");return;}
+  if(busy)return;
+  busy=true;$("capture").disabled=true;$("photoStatus").textContent="Preparing GPS photo…";
+  canvas.width=width;canvas.height=height;
+  ctx.drawImage(video,0,0,width,height);
+
+  const c=position.coords, now=new Date();
+  const dateTime=now.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"medium"});
+  const lat=c.latitude.toFixed(6),lon=c.longitude.toFixed(6);
+  const note=$("note").value.trim();
+  const scale=width/900;
+  const pad=Math.round(18*scale), mapW=Math.round(width*.27), mapH=Math.round(mapW*.72);
+  const textX=pad+mapW+Math.round(18*scale);
+  const textW=width-textX-pad;
+  const font=Math.max(13,Math.round(19*scale));
+  const lineH=Math.round(font*1.42);
+  const addressLines=[];
+  const words=(addressText||"Address not available").split(/\s+/);
+  let line="";
+  ctx.font=`${font}px Arial`;
+  words.forEach(word=>{
+    const test=line?line+" "+word:word;
+    if(ctx.measureText(test).width>textW && line){addressLines.push(line);line=word;}
+    else line=test;
+  });
+  if(line)addressLines.push(line);
+  const maxAddressLines=4;
+  const shownAddress=addressLines.slice(0,maxAddressLines);
+  const rows=3+shownAddress.length+(note?1:0)+1;
+  const boxH=Math.max(mapH+pad*2, pad*2+rows*lineH+Math.round(16*scale));
+  const boxY=height-boxH;
+  ctx.fillStyle="rgba(10,10,14,.84)";ctx.fillRect(0,boxY,width,boxH);
+
+  const mapX=pad,mapY=boxY+pad;
+  drawMapCard(mapX,mapY,mapW,mapH,c.latitude,c.longitude);
+
+  let y=boxY+pad;
+  ctx.textBaseline="top";ctx.fillStyle="#fff";
+  ctx.font=`bold ${font+Math.round(2*scale)}px Arial`;
+  ctx.fillText("ASK UNION GPS CAMERA",textX,y,textW);y+=lineH;
+  ctx.font=`${font}px Arial`;
+  ctx.fillText(dateTime,textX,y,textW);y+=lineH;
+  shownAddress.forEach(t=>{ctx.fillText(t,textX,y,textW);y+=lineH;});
+  ctx.fillStyle="#f2d77b";
+  ctx.fillText(`Lat ${lat}  |  Long ${lon}`,textX,y,textW);y+=lineH;
+  ctx.fillStyle="#fff";
+  ctx.fillText(`GPS Accuracy: ±${Math.round(c.accuracy)} m`,textX,y,textW);y+=lineH;
+  if(note){ctx.fillText("Note: "+note,textX,y,textW);y+=lineH;}
+  ctx.font=`${Math.max(10,Math.round(12*scale))}px Arial`;
+  ctx.fillStyle="#eee";
+  ctx.fillText("Map data © OpenStreetMap contributors",pad,boxY+boxH-pad-Math.round(12*scale),width-pad*2);
+
+  const maps=`https://www.google.com/maps?q=${lat},${lon}`;
+  ctx.fillStyle="#fff";ctx.font=`${Math.max(10,Math.round(12*scale))}px Arial`;
+  ctx.fillText("Google Maps: "+maps,pad,boxY+boxH-pad-Math.round(26*scale),width-pad*2);
+
+  $("result").style.display="block";canvas.style.display="block";
+  $("download").disabled=true;$("share").disabled=true;
+  canvas.toBlob(blob=>{
+    photoBlob=blob;
+    if(blob){
+      $("photoStatus").textContent="Photo ready | GPS ±"+Math.round(c.accuracy)+" m | Address and map included where available.";
+      $("download").disabled=false;$("share").disabled=false;
+    }else $("photoStatus").textContent="Could not create JPEG. Please try again.";
+    busy=false;$("capture").disabled=false;
+  },"image/jpeg",.94);
+  $("result").scrollIntoView({behavior:"smooth"});
+};
+
+$("download").onclick=function(){
+  if(!photoBlob)return;
+  const url=URL.createObjectURL(photoBlob),a=document.createElement("a");
+  a.href=url;a.download="ASK-UNION-GPS-"+Date.now()+".jpg";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+
+$("share").onclick=async function(){
+  if(!photoBlob)return;
+  const file=new File([photoBlob],"ASK-UNION-GPS.jpg",{type:"image/jpeg"});
+  if(navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file],title:"ASK UNION GPS Photo"});}
+    catch(e){}
+  }else $("photoStatus").textContent="Direct photo sharing is not supported here. Please download the JPEG.";
+};
+
 if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./sw.js")
-   .catch(error=>console.log(error));
- });
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }
 </script>
-
 </body>
 </html>
