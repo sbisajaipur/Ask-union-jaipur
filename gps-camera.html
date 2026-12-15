@@ -130,6 +130,33 @@ function getFreshPosition(){
   });
 }
 
+
+function drawMapCard(x,y,w,h,lat,lon){
+  ctx.save();
+  ctx.fillStyle="#e8e5df";
+  ctx.fillRect(x,y,w,h);
+  if(mapTile && mapTile.img && mapTile.img.complete){
+    const cropX=Math.max(0,Math.min(256-w,mapTile.px-w/2));
+    const cropY=Math.max(0,Math.min(256-h,mapTile.py-h/2));
+    ctx.drawImage(mapTile.img,cropX,cropY,w,h,x,y,w,h);
+    const markerX=x+mapTile.px-cropX;
+    const markerY=y+mapTile.py-cropY;
+    ctx.fillStyle="#d71920";
+    ctx.beginPath();
+    ctx.arc(markerX,markerY,Math.max(7,w*.035),0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=3;
+    ctx.stroke();
+  }else{
+    ctx.fillStyle="#444";
+    ctx.font=`${Math.max(11,w*.055)}px Arial`;
+    ctx.textBaseline="middle";
+    ctx.fillText("Map preview unavailable",x+8,y+h/2);
+  }
+  ctx.restore();
+}
+
 async function captureGpsPhoto(){
   if(busy) return;
   busy=true;
